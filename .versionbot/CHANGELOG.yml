@@ -1,4 +1,1393 @@
 - commits:
+    - subject: "conf/templates: Limit the number of parallel bitbake tasks"
+      hash: 558a1b1371888fb9d3407b352a92f9bdecde418e
+      body: |
+        ... to avoid OOM and thus prevent the build for EdgeAI Orin NX
+        from beeing halted on the public builders.
+      footer:
+        Changelog-entry: "conf/templates: Limit the number of parallel bitbake tasks"
+        changelog-entry: "conf/templates: Limit the number of parallel bitbake tasks"
+        Signed-off-by: Alexandru Costache <alexandru@balena.io>
+        signed-off-by: Alexandru Costache <alexandru@balena.io>
+      author: Alexandru Costache
+      nested: []
+    - subject: "layers/meta-balena: Update to v9.3.0"
+      hash: de09b6fd0191f8ff942a568d03c766030d1e5361
+      body: |
+        Brings in balena-supervisor v20, which supports hostapp extensions.
+        Also brings in fix for cloud suite supervisor startup checks.
+      footer:
+        Changelog-entry: "layers/meta-balena: Update to v9.3.0"
+        changelog-entry: "layers/meta-balena: Update to v9.3.0"
+        Signed-off-by: Shaun Mulligan <shaun.mulligan@balena.io>
+        signed-off-by: Shaun Mulligan <shaun.mulligan@balena.io>
+      author: Shaun Mulligan
+      nested: []
+    - subject: Update balena-yocto-scripts to 763a402476ad3c66628e43c4982a30a39ce7a8aa
+      hash: c57229f1ccac2021945cefeb9dc8e2c8ba01a6c0
+      body: |
+        The hostApp deploy needs a balena CLI that accepts `runtime: extension`.
+        balena-yocto-scripts v1.44.5 switched the deploy job to the
+        os-profiles-with-runtimes CLI channel, so the extension machines no
+        longer need pinning to a draft branch. Bump the submodule and every
+        workflow to the released 763a402 (v1.44.10) instead.
+      footer:
+        Changelog-entry: Update balena-yocto-scripts to 763a402476ad3c66628e43c4982a30a39ce7a8aa
+        changelog-entry: Update balena-yocto-scripts to 763a402476ad3c66628e43c4982a30a39ce7a8aa
+        Signed-off-by: Shaun Mulligan <shaun.mulligan@balena.io>
+        signed-off-by: Shaun Mulligan <shaun.mulligan@balena.io>
+      author: Shaun Mulligan
+      nested: []
+    - subject: Build the NVIDIA container runtime extension for Orin Nano, AGX Orin
+        64GB and Orin NX J4012
+      hash: c24d6abfdd462f9b30eebe1658712bf248fcb3d6
+      body: >
+        Declare the extension in the hostapp composition of three machines
+
+        (jetson-orin-nano-devkit-nvme, jetson-agx-orin-devkit-64gb,
+
+        jetson-orin-nx-seeed-j4012). The workflow keys off MACHINE.hostapp.yml,
+        so
+
+        each device type that ships the extension needs its own; the files
+        differ
+
+        only in the machine name.
+
+
+        The service follows the meta-balena v9.1.0 contract: network_mode: none,
+
+        runtime: extension, and a labels block that agrees with what the recipe
+
+        stamps at import (class=overlay, override=200).
+
+
+        It sits behind a `nvidia` compose profile, so a fleet opts in after
+
+        provisioning rather than every device carrying the extension. Activation
+        is
+
+        a POST to /resin/application_profile with activates__profile_name:
+        nvidia.
+
+
+        balena-yocto-scripts builds the hostapp and every extension in one
+        bitbake
+
+        invocation with one configuration, so the layer joins the default
+        bblayers
+
+        template. It changes neither DISTRO_FEATURES nor the build Go version,
+        and
+
+        modifies no recipe the base image installs.
+      footer:
+        Changelog-entry: Build the NVIDIA container runtime extension for Orin Nano, AGX
+          Orin 64GB and Orin NX J4012
+        changelog-entry: Build the NVIDIA container runtime extension for Orin Nano, AGX
+          Orin 64GB and Orin NX J4012
+        Signed-off-by: Shaun Mulligan <shaun.mulligan@balena.io>
+        signed-off-by: Shaun Mulligan <shaun.mulligan@balena.io>
+      author: Shaun Mulligan
+      nested: []
+    - subject: Add the meta-nvidia-container-runtime layer
+      hash: c2ee484763c3d97a104a7e11ac52c03c9cf449d9
+      body: >
+        A Yocto layer that builds a balenaOS hostapp-extension carrying the
+        NVIDIA
+
+        container runtime stack, so stock NGC containers run non-privileged:
+
+            balena run --rm --runtime=nvidia nvcr.io/nvidia/cuda:... nvidia-smi
+
+        No --privileged, no host bind-mounts of /usr/lib/aarch64-linux-gnu, no
+
+        per-application driver juggling, and no NVIDIA toolkit in the base OS
+        image.
+
+
+        Legacy --runtime=nvidia route only; CDI is deliberately not shipped.
+        There
+
+        is no supervisor dependency - the extension configures balena-engine
+
+        directly.
+
+
+        The layer's canonical home is a standalone repo, currently
+
+        github.com/shaunmulligan/meta-nvidia-container-runtime, intended to move
+
+        under balena-os/ and be consumed as a submodule. It is vendored here so
+        this
+
+        PR is reviewable in one place; the submodule swap is a follow-up.
+
+
+        Layer docs live in layers/meta-nvidia-container-runtime/docs/ -
+        design.md
+
+        for why it is shaped this way, rootfs-assembly.md for the image recipe's
+
+        preprocess functions and the failures behind each, toolkit.md for how
+        the
+
+        NVIDIA container recipes are sourced from meta-tegra and the CVE floor
+        that
+
+        guards them.
+
+
+        Targets meta-balena v9.1.0. The image is an override extension, so the
+        build
+
+        fails if any package pulls /usr/libexec/os-helpers-* into it.
+
+
+        Validated end to end on an Orin Nano Devkit NVMe, balenaOS 7.9.3 /
+        JetPack
+
+        7.2: CUDA acceptance (driver 595.78, CUDA 13.2) and IMX219 CSI capture
+
+        through Argus, both from stock NGC containers, non-privileged.
+      footer:
+        Changelog-entry: Add the meta-nvidia-container-runtime layer
+        changelog-entry: Add the meta-nvidia-container-runtime layer
+        Signed-off-by: Shaun Mulligan <shaun.mulligan@balena.io>
+        signed-off-by: Shaun Mulligan <shaun.mulligan@balena.io>
+      author: Shaun Mulligan
+      nested: []
+    - subject: Fix CSI camera capture by enabling VIDEOBUF2_DMA_CONTIG
+      hash: aa258f8f12a1730d73c0a2679b68e88ec6143dba
+      body: >
+        CONFIG_VIDEOBUF2_DMA_CONTIG is a select-only symbol (tristate, no
+        prompt),
+
+        so kconfig silently drops it from a config fragment. The generated
+        .config
+
+        on master carries no trace of it while the build reports success.
+
+        tegra_camera then fails channel init at vb2_queue_init
+
+        (WARN_ON(!q->mem_ops)), /dev/video0 never appears, and CSI capture is
+
+        broken.
+
+
+        Pull it in with CONFIG_VIDEO_MEM2MEM_DEINTERLACE=m instead, a generic
+
+        software m2m driver that selects VIDEOBUF2_DMA_CONTIG and claims no
+        Tegra
+
+        hardware.
+      footer:
+        Changelog-entry: Fix CSI camera capture by enabling VIDEOBUF2_DMA_CONTIG
+        changelog-entry: Fix CSI camera capture by enabling VIDEOBUF2_DMA_CONTIG
+        Signed-off-by: Shaun Mulligan <shaun.mulligan@balena.io>
+        signed-off-by: Shaun Mulligan <shaun.mulligan@balena.io>
+      author: Shaun Mulligan
+      nested: []
+  version: 9.3.1
+  title: ""
+  date: 2026-12-05T14:26:19.355Z
+- commits:
+    - subject: Update balena-yocto-scripts to ff4bd1ead1e0ae80007c5fa7edc695d91e3974c2
+      hash: 42df791e3c26385e2103032b4f1a5f3c84f63ff0
+      body: Update balena-yocto-scripts
+      footer:
+        Changelog-entry: Update balena-yocto-scripts to ff4bd1ead1e0ae80007c5fa7edc695d91e3974c2
+        changelog-entry: Update balena-yocto-scripts to ff4bd1ead1e0ae80007c5fa7edc695d91e3974c2
+      author: balena-renovate[bot]
+      nested:
+        - commits:
+            - subject: Update aws/aws-cli to v2.41.2
+              hash: b31c51d62cfa91c1337dcc27957dcc8b4126e04e
+              body: |
+                Update aws/aws-cli from 2.36.33 to 2.41.2
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: balena-renovate[bot]
+              nested: []
+          version: balena-yocto-scripts-1.43.2
+          title: ""
+          date: 2026-11-20T19:28:27.130Z
+        - commits:
+            - subject: Update ubuntu:22.04 Docker digest to f64b2ff
+              hash: 8b8e3f01f2b96b189cd55d83b0e90e9606f05cd2
+              body: |
+                Update ubuntu
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: balena-renovate[bot]
+              nested: []
+          version: balena-yocto-scripts-1.43.1
+          title: ""
+          date: 2026-11-20T15:58:37.452Z
+        - commits:
+            - subject: "yocto-build-deploy: Build hostapp and extensions in one bitbake
+                invocation"
+              hash: 8438f5f50e199a99208525b2c49c15a538e5bbb2
+              body: >
+                The build matrix ran one job per x-build service. Each job took
+                its own
+
+                runner, parsed every layer, and rebuilt the shared task graph
+                (toolchain,
+
+                kernel, libc) on a cold cache. The jobs also built from
+                different
+
+                configurations: signing vars and the caller's build-args reached
+                the
+
+                hostapp job only, so an extension could build against a kernel
+                that
+
+                differs from the hostapp kernel.
+
+
+                Replace the matrix with a single build job that passes every
+                target to
+
+                one bitbake call. The hostapp target now comes from the device
+                type's
+
+                yocto.image, as barys only falls back to it when no -i is given.
+
+
+                Per-service x-build.build_args become a top-level x-build-args
+                list,
+
+                since one build has one configuration. The meta-balena base list
+                comes
+
+                first, then the device overlay, then the caller's build-args
+                input, so
+
+                a later source overrides an earlier one. The old per-service
+                field
+
+                fails the parse. The caller's build-args input now also reaches
+                every
+
+                target.
+
+
+                The parse step moves to github-script so the logic stays inline
+                rather
+
+                than in a submodule script. It also fails when the hostapp
+                declares no
+
+                assets, when more than one service is a hostapp, or when an
+                extension
+
+                names no recipe.
+
+
+                Container images ship in one container-images artifact. The
+                build job
+
+                expands each extension's asset globs once, stages the matches
+                under
+
+                service/<name>/, and uploads them as one
+                release-assets-extensions
+
+                artifact that the deploy job extracts in place. The build job
+                also
+
+                checks every service's image and assets, so a missing extension
+                output
+
+                fails the PR rather than the deploy after merge.
+              footer:
+                Change-type: minor
+                change-type: minor
+                Signed-off-by: Kyle Harding <kyle@balena.io>
+                signed-off-by: Kyle Harding <kyle@balena.io>
+              author: Kyle Harding
+              nested: []
+            - subject: "yocto-build-deploy: Match built images to services by name"
+              hash: 5575e6ffa3fbadbc187f3c97aaa77de51f2a075b
+              body: >
+                The deploy step re-derived each service's archive name in yq,
+
+                duplicating the rule from the composition parse. It also built
+                yq
+
+                paths by interpolation, so a dotted service name such as
+                my-ext.v2
+
+                resolved to a nested key and failed as an orphan archive.
+
+
+                Emit a service, archive and image class mapping from the parse
+                step
+
+                and drive the load loop from it, reading the service key with
+
+                strenv().
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Kyle Harding <kyle@balena.io>
+                signed-off-by: Kyle Harding <kyle@balena.io>
+              author: Kyle Harding
+              nested: []
+          version: balena-yocto-scripts-1.43.0
+          title: ""
+          date: 2026-11-19T21:27:22.677Z
+        - commits:
+            - subject: Update Lock file maintenance
+              hash: 4be9cd19f94e88acd1c678fefbcf8a2159641f54
+              body: |
+                Update 
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: balena-renovate[bot]
+              nested: []
+          version: balena-yocto-scripts-1.42.20
+          title: ""
+          date: 2026-11-18T23:33:26.645Z
+        - commits:
+            - subject: "hostapp-deploy: Stop depending on s3-deploy"
+              hash: 667d2aad52da867ba651c5169ac7e0e410e5e309
+              body: >
+                web-artifacts are now the required release artifact and fail the
+
+                deploy if missing. S3 is legacy and slated for deprecation, so
+                an S3
+
+                failure should no longer block the hostapp release.
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Kyle Harding <kyle@balena.io>
+                signed-off-by: Kyle Harding <kyle@balena.io>
+              author: Kyle Harding
+              nested: []
+          version: balena-yocto-scripts-1.42.19
+          title: ""
+          date: 2026-11-18T17:07:59.256Z
+        - commits:
+            - subject: "build/barys: Follow symlinks when looking for conf sample files"
+              hash: 7ce9e549c2efc31a9c0058b49345a6a81d5da2f7
+              body: >
+                When using additional layers like the ones adding secure boot
+                support
+
+                (which would have conf/templates as symlink to conf/samples in
+                order to support
+
+                multiple Yocto releases at the same time) we need to make sure
+                the "find" command
+
+                is able to search into such symkinked directories.
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Florin Sarbu <florin@balena.io>
+                signed-off-by: Florin Sarbu <florin@balena.io>
+              author: Florin Sarbu
+              nested: []
+          version: balena-yocto-scripts-1.42.18
+          title: ""
+          date: 2026-11-13T19:35:23.517Z
+        - commits:
+            - subject: "hostapp-composition(overlays): extend schema to check for runtime"
+              hash: 29a5adcbec208f1f723d464c5dcce3ae81ac0b75
+              body: >
+                An image declaring io.balena.image.class as overlay needs to
+                define
+
+                what runtime to use.
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Alex Gonzalez <alexg@balena.io>
+                signed-off-by: Alex Gonzalez <alexg@balena.io>
+              author: Alex Gonzalez
+              nested: []
+          version: balena-yocto-scripts-1.42.17
+          title: ""
+          date: 2026-10-13T20:35:35.076Z
+  version: 9.1.1+rev1
+  title: ""
+  date: 2026-11-22T07:13:49.446Z
+- commits:
+    - subject: "layers/meta-balena: Update to v9.1.1"
+      hash: dfe5d594b9ba68669cd351440f677654c3ee525e
+      body: ""
+      footer:
+        Changelog-entry: "layers/meta-balena: Update to v9.1.1"
+        changelog-entry: "layers/meta-balena: Update to v9.1.1"
+        Signed-off-by: Alexandru Costache <alexandru@balena.io>
+        signed-off-by: Alexandru Costache <alexandru@balena.io>
+      author: Alexandru Costache
+      nested: []
+    - subject: Add EdgeAI carrier peripherals and camera support
+      hash: 8fc11944de5fffbeaef6c069d3982615a7b631be
+      body: |
+        Update meta-tegra-compulab from 74596fe to 89d85bd.
+
+        Add carrier peripherals, USB/PCIe fixes and fixed USB-role DTBs
+        for the EdgeAI NX and Nano families. Include RK628/ADV7280 capture,
+        ADI GMSL2/3 and TEVS/Framos camera support on Linux 6.18.
+
+        Exclude duplicate device-tree artifacts from unsigned boot packages
+        to keep host OS updates within the existing partition size limit.
+      footer:
+        Changelog-entry: Add EdgeAI carrier peripherals and camera support
+        changelog-entry: Add EdgeAI carrier peripherals and camera support
+        Signed-off-by: Valentin Raevsky <valentin@compulab.co.il>
+        signed-off-by: Valentin Raevsky <valentin@compulab.co.il>
+      author: Valentin Raevsky
+      nested: []
+  version: 9.1.1
+  title: ""
+  date: 2026-11-21T22:58:35.551Z
+- commits:
+    - subject: Update balena-os/github-workflows to
+        ab3dfdb723d81d9f3c25b67fee68a74eeb9ac48b
+      hash: 958c0723da285a4f2f6422d4cd96f1976dde782b
+      body: Update balena-os/github-workflows
+      footer:
+        Changelog-entry: Update balena-os/github-workflows to
+          ab3dfdb723d81d9f3c25b67fee68a74eeb9ac48b
+        changelog-entry: Update balena-os/github-workflows to
+          ab3dfdb723d81d9f3c25b67fee68a74eeb9ac48b
+      author: balena-renovate[bot]
+      nested: []
+  version: 9.0.5+rev3
+  title: ""
+  date: 2026-11-21T07:51:43.896Z
+- commits:
+    - subject: Update AGX Orin SPI DTB for JetPack 7
+      hash: 2f139dc39f3922d01fb9f7fba8740f54753239bd
+      body: >
+        The new Linux Kernel 6.8 compatible *nv-spi.dtb file replaces the
+        existing Linux Kernel 5.15 compatible one. It has been tested
+        successfully on balenaOS v9.0.5+rev1 with a Jetson AGX Orin Devkit 32GB
+        device.
+      footer:
+        Changelog-entry: Update AGX Orin SPI DTB for JetPack 7
+        changelog-entry: Update AGX Orin SPI DTB for JetPack 7
+      author: Cy Tamanaha
+      nested: []
+  version: 9.0.5+rev2
+  title: ""
+  date: 2026-11-20T02:27:31.734Z
+- commits:
+    - subject: "recipes-bsp/tegra-binaries: Update AGX Orin 64GB boot blob"
+      hash: 97b784938985dae49cb5bf747b59493120d98795
+      body: |
+        ... to include overlay with mb2 fix for specific eMMCs - related
+        to ticket 6737
+      footer:
+        Changelog-entry: "recipes-bsp/tegra-binaries: Update AGX Orin 64GB boot blob"
+        changelog-entry: "recipes-bsp/tegra-binaries: Update AGX Orin 64GB boot blob"
+        Signed-off-by: Alexandru Costache <alexandru@balena.io>
+        signed-off-by: Alexandru Costache <alexandru@balena.io>
+      author: Alexandru Costache
+      nested: []
+  version: 9.0.5+rev1
+  title: ""
+  date: 2026-11-08T11:50:35.118Z
+- commits:
+    - subject: Update layers/meta-balena to a89848c3869823b40be382158dc4ad3ac1ab20c4
+      hash: dcb0f8bc6d3f27a388f6bc76651dbbbeec16e0f0
+      body: Update layers/meta-balena
+      footer:
+        Changelog-entry: Update layers/meta-balena to a89848c3869823b40be382158dc4ad3ac1ab20c4
+        changelog-entry: Update layers/meta-balena to a89848c3869823b40be382158dc4ad3ac1ab20c4
+      author: balena-renovate[bot]
+      nested:
+        - commits:
+            - subject: Update tests/leviathan digest to 2444d08
+              hash: d148c1502131deb876a029745f15c6e42f2997bc
+              body: Update tests/leviathan
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: balena-renovate[bot]
+              nested:
+                - commits:
+                    - subject: "core/contracts: Update to v2.0.151"
+                      hash: 29495b3b6effeee3eba7eb818ee6aa7c134d8346
+                      body: ""
+                      footer:
+                        Change-type: patch
+                        change-type: patch
+                        Signed-off-by: Alexandru Costache <alexandru@balena.io>
+                        signed-off-by: Alexandru Costache <alexandru@balena.io>
+                      author: Alexandru Costache
+                      nested: []
+                  version: leviathan-2.36.134
+                  title: ""
+                  date: 2026-11-05T13:20:08.264Z
+          version: meta-balena-9.0.5
+          title: ""
+          date: 2026-11-05T20:37:35.534Z
+  version: 9.0.5
+  title: ""
+  date: 2026-11-06T01:53:30.205Z
+- commits:
+    - subject: Update layers/meta-balena to bcf48b44f9a35603274e06a2c663ddc5716d9d72
+      hash: 0ecc5a4cb122732af06ca1e358f778181b3a6356
+      body: Update layers/meta-balena
+      footer:
+        Changelog-entry: Update layers/meta-balena to bcf48b44f9a35603274e06a2c663ddc5716d9d72
+        changelog-entry: Update layers/meta-balena to bcf48b44f9a35603274e06a2c663ddc5716d9d72
+      author: balena-renovate[bot]
+      nested:
+        - commits:
+            - subject: "balena-os.inc: Derive the board VERSION path from COREBASE"
+              hash: 2a2915b92799a09c9914cde7b267d4e39d4a35ca
+              body: >
+                The previous code searched BBLAYERS for a layer that ends in
+                poky/meta.
+
+                Yocto 6.0 Wrynose retires the poky combo repository. A Wrynose
+                build uses
+
+                openembedded-core, bitbake and meta-yocto directly. No layer
+                path then
+
+                ends in poky/meta, so HOSTOS_VERSION kept its default. COREBASE
+                points at
+
+                the core metadata directory in both layouts.
+
+
+                Fail the build when the VERSION file is missing or empty, or
+                when COREBASE
+
+                is unset.
+              footer:
+                See: https://www.yoctoproject.org/blog/2026/05/13/yocto-project-6-0-wrynose-is-here/
+                see: https://www.yoctoproject.org/blog/2026/05/13/yocto-project-6-0-wrynose-is-here/
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Alex Gonzalez <alexg@balena.io>
+                signed-off-by: Alex Gonzalez <alexg@balena.io>
+              author: Alex Gonzalez
+              nested: []
+          version: meta-balena-9.0.4
+          title: ""
+          date: 2026-10-29T08:50:17.780Z
+  version: 9.0.4
+  title: ""
+  date: 2026-10-30T12:54:09.934Z
+- commits:
+    - subject: Update layers/meta-balena to 7f1a0e5c983a45cea4a4aad23c56134e3a3cea2f
+      hash: 2a42f161d33a6cf0fb21c4d8887003f30dbf345c
+      body: Update layers/meta-balena
+      footer:
+        Changelog-entry: Update layers/meta-balena to 7f1a0e5c983a45cea4a4aad23c56134e3a3cea2f
+        changelog-entry: Update layers/meta-balena to 7f1a0e5c983a45cea4a4aad23c56134e3a3cea2f
+      author: balena-renovate[bot]
+      nested:
+        - commits:
+            - subject: "start-balena-supervisor: Trust the hostOS CA bundle"
+              hash: fa51000e79a3b01c0db4b810e95f1666c1951fd1
+              body: >
+                The supervisor trusts the CA bundle in its image. A hostOS
+                update that
+
+                distrusts roots, like the eMudhra fix (CVE-2026-111943), leaves
+                the
+
+                supervisor trusting them until a new supervisor image ships.
+
+
+                The supervisor node is built with --openssl-use-def-ca-store, so
+                it reads
+
+                SSL_CERT_FILE and SSL_CERT_DIR. Point SSL_CERT_FILE at the
+                hostOS bundle
+
+                through the existing /mnt/root mount, and hide the image CA
+                directory.
+
+                Fall back to the image defaults when the hostOS bundle is
+                missing, because
+
+                an empty SSL_CERT_FILE leaves the supervisor with no roots.
+
+
+                Add both variables to configIsUnchanged, so a hostOS update
+                recreates an
+
+                existing supervisor container.
+              footer:
+                See: https://emudhra.we-have-a-problem.com
+                see: https://emudhra.we-have-a-problem.com
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Shaun Mulligan <switchflip.shaun@gmail.com>
+                signed-off-by: Shaun Mulligan <switchflip.shaun@gmail.com>
+              author: Shaun Mulligan
+              nested: []
+          version: meta-balena-9.0.3
+          title: ""
+          date: 2026-10-22T00:20:57.018Z
+  version: 9.0.3
+  title: ""
+  date: 2026-10-22T13:06:06.582Z
+- commits:
+    - subject: Update layers/meta-balena to 16e45e384145977bf3ea1c70947238f41f9e4c7f
+      hash: c47cfa7401e928371e7ce0db70592ba3a3432a95
+      body: Update layers/meta-balena
+      footer:
+        Changelog-entry: Update layers/meta-balena to 16e45e384145977bf3ea1c70947238f41f9e4c7f
+        changelog-entry: Update layers/meta-balena to 16e45e384145977bf3ea1c70947238f41f9e4c7f
+      author: balena-renovate[bot]
+      nested:
+        - commits:
+            - subject: "extract-balena-ca: Rebuild the CA bundle when its inputs change"
+              hash: 1ddb6cbaada5cc0c18861b5c520b921c7e9426b2
+              body: >
+                When /usr/share/ca-certificates/balena is not empty,
+                /etc/ssl/certs is
+
+                bind mounted from the state partition. The bundle was only
+                rebuilt when
+
+                the custom CA in config.json changed, so a hostOS update never
+
+                refreshed the system roots in it. Removing the CA from
+                config.json
+
+                skipped the rebuild entirely.
+
+
+                Hash the system roots, ca-certificates.conf and the custom CA,
+                and
+
+                rebuild when the hash differs from the one stored next to the
+                bundle.
+
+                A failed rebuild logs an error but doesn't fail the unit, since
+
+                balena-supervisor requires it.
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Kyle Harding <kyle@balena.io>
+                signed-off-by: Kyle Harding <kyle@balena.io>
+              author: Kyle Harding
+              nested: []
+            - subject: "ca-certificates: Distrust roots chaining to compromised eMudhra CAs"
+              hash: 04623c3b487fad25ab672c6717cdd74a8d6dd8f3
+              body: >
+                The private keys of eight eMudhra intermediates are compromised
+
+                (CVE-2026-111943). They are revoked, but nothing in balenaOS
+                checks
+
+                revocation, so any client using the system bundle still accepts
+                them.
+
+
+                The intermediates chain to emSign ECC Root CA - G3 via a
+                cross-sign,
+
+                and to Comodo AAA Services root via a Sectigo cross-sign. Both
+                roots
+
+                are trusted in ca-certificates 20211016 (kirkstone). Only the
+                emSign
+
+                root is still trusted in 20260816 (scarthgap and later).
+
+
+                Delete both roots after do_compile so no bundle includes them.
+                That
+
+                covers native too, which the signing classes use to reach
+                SIGN_API.
+              footer:
+                See: https://groups.google.com/a/mozilla.org/g/dev-security-policy/c/0R3XLJL6FuE
+                see: https://groups.google.com/a/mozilla.org/g/dev-security-policy/c/0R3XLJL6FuE
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Kyle Harding <kyle@balena.io>
+                signed-off-by: Kyle Harding <kyle@balena.io>
+              author: Kyle Harding
+              nested: []
+          version: meta-balena-9.0.2
+          title: ""
+          date: 2026-10-21T00:16:50.983Z
+        - commits:
+            - subject: "redsocks: Fix segfault on startup with 64-bit time_t"
+              hash: db149444a60ab040986264f1eee707ebb41298d7
+              body: >
+                Since Yocto 4.3, 32-bit ARM is built with 64-bit time_t, so the
+
+                "%lu"/"%ld" conversions used for struct timeval members shift
+                the
+
+                remaining arguments and crash on the first log message. Print
+                tv_sec as
+
+                (unsigned) long long with %llu/%lld and tv_usec as (unsigned)
+                long,
+
+                which is correct for both 32 and 64-bit time_t.
+              footer:
+                Change-type: patch
+                change-type: patch
+                Changelog-entry: "redsocks: Fix segfault on startup with 64-bit time_t"
+                changelog-entry: "redsocks: Fix segfault on startup with 64-bit time_t"
+                Signed-off-by: guille-vega <guillermo.vega@balena.io>
+                signed-off-by: guille-vega <guillermo.vega@balena.io>
+              author: guille-vega
+              nested: []
+          version: meta-balena-9.0.1
+          title: ""
+          date: 2026-10-20T13:02:30.714Z
+        - commits:
+            - subject: "rollback-health: stop ordering after balena.service"
+              hash: be10fd3bf78176fee3c38ba45a790cd721411b61
+              body: >
+                Ordering after balena.service meant that if the engine is stuck
+                the
+
+                rollbacks won't run.
+
+
+                Removing the ordering fixes this with the caveat that the
+                rollback
+
+                starts counting from boot.
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Alex Gonzalez <alexg@balena.io>
+                signed-off-by: Alex Gonzalez <alexg@balena.io>
+              author: Alex Gonzalez
+              nested: []
+            - subject: "kexec: strip every inherited balena_kernel_abi token"
+              hash: 0665c8010eb4aadc5f8d9a01de92dab61c2bbc3c
+              body: >
+                The sed had no g flag, so only the first balena_kernel_abi token
+                was
+
+                removed from the inherited command line. Stage 2 appends a fresh
+                value
+
+                only when it selects an override, so on a stock boot a leftover
+                token
+
+                reached the next kernel.
+
+
+                Fix even if nobody can exploit this today as the stage 1 command
+                line is signed,
+
+                and the LUKS grub template loads only bootcount, resin_root_part
+                and
+
+                upgrade_available from the unauthenticated block.
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Alex Gonzalez <alexg@balena.io>
+                signed-off-by: Alex Gonzalez <alexg@balena.io>
+              author: Alex Gonzalez
+              nested: []
+            - subject: "initrdscripts: reject a malformed kernel override ABI"
+              hash: 9bbcfacaacd50c1e4ae02e23fe5d1964f3b90a7c
+              body: >
+                Accept only a 64-digit sha256 as a kernel override and fall back
+                to the
+
+                stock kernel for anything else.
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Alex Gonzalez <alexg@balena.io>
+                signed-off-by: Alex Gonzalez <alexg@balena.io>
+              author: Alex Gonzalez
+              nested: []
+            - subject: balena-extension-runtime to v2.0.1
+              hash: 34d6f7dc881cfb9e1d6416c46a6975159ad7d7be
+              body: |
+                Update from v1.2.1 to v2.0.1
+              footer:
+                Change-type: major
+                change-type: major
+                Signed-off-by: Alex Gonzalez <alexg@balena.io>
+                signed-off-by: Alex Gonzalez <alexg@balena.io>
+              author: Alex Gonzalez
+              nested: []
+            - subject: Update mobynit to v1.2.0
+              hash: e7aceecd3e0ca4cb9ffb654cbfdba970b40f9e84
+              body: |
+                Update from v1.1.0 to v 1.2.0
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Alex Gonzalez <alexg@balena.io>
+                signed-off-by: Alex Gonzalez <alexg@balena.io>
+              author: Alex Gonzalez
+              nested: []
+            - subject: "docs: add host extensions development"
+              hash: 2fca3fb2f24d141168737959c85147f53488833c
+              body: >
+                Add a developer guide to creating extensions using the in-tree
+                examples
+
+                and the raspberrypi device repo as reference.
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Alex Gonzalez <alexg@balena.io>
+                signed-off-by: Alex Gonzalez <alexg@balena.io>
+              author: Alex Gonzalez
+              nested: []
+            - subject: "kernel-override-hooks: move activation into the extension runtime"
+              hash: facea21eb70aaf859f4554f0fd147680879b2817
+              body: >
+                The runtime arms the override and judges it, so the create,
+                start and
+
+                deactivate hooks, and the bootenv and extension helpers they
+                shared,
+
+                have no callers left.
+              footer:
+                Change-type: minor
+                change-type: minor
+                Signed-off-by: Alex Gonzalez <alexg@balena.io>
+                signed-off-by: Alex Gonzalez <alexg@balena.io>
+              author: Alex Gonzalez
+              nested: []
+            - subject: "kexec: do not boot an override no extension claims"
+              hash: 6711055b1206cb00f12343b090df89070e3ffb71
+              body: >
+                Refuse an override whose deployed extension is missing. A
+                pending purge
+
+                answers the same way: the data partition is about to be wiped,
+                so
+
+                mobynit reports no claims and this boot does not run a kernel
+                whose
+
+                module tree it is not going to mount.
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Alex Gonzalez <alexg@balena.io>
+                signed-off-by: Alex Gonzalez <alexg@balena.io>
+              author: Alex Gonzalez
+              nested: []
+            - subject: "balena-rollback: validate a kernel override armed by an extension"
+              hash: 42fafe76ab87597577eff7da53375ed155ef4569
+              body: >
+                An override can be armed with no host OS update in progress, so
+                nothing
+
+                runs the healthchecks that would catch it bricking the device.
+
+                extension-rollback.service runs balena-extension-manager
+                validate on
+
+                every boot: it stands aside while a HUP is in flight, then
+                settles, runs
+
+                the healthchecks and either commits the ABI for the running slot
+                or
+
+                rejects it.
+
+
+                Inside a HUP the verdict stays rollback-health's, delegated to
+                the same
+
+                binary through hup commit and hup reject. Neither call can stop
+                the
+
+                update, so a failure only warns.
+
+
+                The unit also sets TimeoutStartSec=20min. The value sits above
+                the bound
+
+                that the retry options already set, so systemd cannot cut short
+                a
+
+                legitimate schedule. Without the timeout a hang stays silent,
+                with no
+
+                verdict and no failure.
+              footer:
+                Change-type: minor
+                change-type: minor
+                Signed-off-by: Alex Gonzalez <alexg@balena.io>
+                signed-off-by: Alex Gonzalez <alexg@balena.io>
+              author: Alex Gonzalez
+              nested: []
+            - subject: "balena-rollback: record the ABI a rollback rejected"
+              hash: 18aaf438218358eb8669e2d6c3cf396a6b25bdef
+              body: ""
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Alex Gonzalez <alexg@balena.io>
+                signed-off-by: Alex Gonzalez <alexg@balena.io>
+              author: Alex Gonzalez
+              nested: []
+            - subject: "os-helpers-bootenv: withdraw a committed override from every slot"
+              hash: f54ae0c2c992d55f05f6d6e886ba36cd212b1a0f
+              body: >
+                The committed override snapshot is what a rollback restores, so
+                it must
+
+                stop naming an ABI whose extension is gone; otherwise a later
+                restore
+
+                re-arms an override that can no longer be resolved.
+
+
+                bootenv_withdraw_committed_override forgets one slot's snapshot,
+                and only
+
+                when that snapshot names the ABI being withdrawn: a different
+                override
+
+                the slot has already proven healthy is left alone.
+
+                bootenv_withdraw_committed_override_all applies it to every
+                slot, because
+
+                the extension deployment those snapshots point at is shared by
+                both.
+
+
+                bootenv_commit_override now records the kernel this boot is
+                running, read
+
+                from the kernel command line, rather than the live bootenv
+                value. The two
+
+                disagree between arming an override and rebooting into it, and
+                only the
+
+                running kernel is the one the slot has validated.
+              footer:
+                Change-type: minor
+                change-type: minor
+                Signed-off-by: Alex Gonzalez <alexg@balena.io>
+                signed-off-by: Alex Gonzalez <alexg@balena.io>
+              author: Alex Gonzalez
+              nested: []
+            - subject: "balena: order the engine after the boot partition mounts"
+              hash: 3ced96bcedfd5686a90025a14706560171299fab
+              body: >
+                Activating a kernel override writes the boot environment, and
+                the
+
+                extension runtime fails the start when the boot partition is not
+                mounted.
+
+
+                The non-encrypted boot unit is installed under
+                BALENA_NONENC_BOOT_LABEL
+
+                and only on signed builds, so its name comes from a
+                substitution. It
+
+                expands to nothing elsewhere, where resin-boot is that mount.
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Alex Gonzalez <alexg@balena.io>
+                signed-off-by: Alex Gonzalez <alexg@balena.io>
+              author: Alex Gonzalez
+              nested: []
+            - subject: "balena-rollback: write the boot environment through os-helpers"
+              hash: 3436427018a6db73d8691fb5c5b7ed9b41803136
+              body: ""
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Alex Gonzalez <alexg@balena.io>
+                signed-off-by: Alex Gonzalez <alexg@balena.io>
+              author: Alex Gonzalez
+              nested: []
+            - subject: "hostapp-update-hooks: write the bootenv through os-helpers"
+              hash: 36239616699b686642f58699528ca64f0b1b0911
+              body: ""
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Alex Gonzalez <alexg@balena.io>
+                signed-off-by: Alex Gonzalez <alexg@balena.io>
+              author: Alex Gonzalez
+              nested: []
+            - subject: "os-helpers-bootloader-config: write the bootenv in place"
+              hash: d6778514ecfffeb5c76683523e64578b43cf009e
+              body: >
+                Replacing the file swaps the inode out from under the lock a
+                concurrent
+
+                writer holds on the block, so that writer's update lands in a
+                file
+
+                nothing will read again. Edit the block in place for the
+                bootenv, and
+
+                depend on os-helpers-bootenv for the helpers that do it.
+
+
+                The other bootloader files keep the copy-and-move path: nothing
+                else
+
+                shares them with a writer outside this script.
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Alex Gonzalez <alexg@balena.io>
+                signed-off-by: Alex Gonzalez <alexg@balena.io>
+              author: Alex Gonzalez
+              nested: []
+            - subject: "os-helpers-bootenv: serialise the block writers on a lock"
+              hash: 702bb19e8b9f68741c7c0c33138bbb7edd8e3e1e
+              body: ""
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Alex Gonzalez <alexg@balena.io>
+                signed-off-by: Alex Gonzalez <alexg@balena.io>
+              author: Alex Gonzalez
+              nested: []
+            - subject: "hostapp-update-hooks: do not let one commit hook cancel the rest"
+              hash: 3a07bd93aa1676ccb6c8e0aab0fb0dab9ae6b209
+              body: >
+                The forward-commit loop ran under set -e semantics through
+                run_hook, so
+
+                the first hook to fail ended the loop and every hook sorting
+                after it
+
+                never ran.
+
+
+                Commit hooks run after the point of no return and are
+                independent
+
+                cleanup: there is nothing to abort and nothing to roll back, so
+                a
+
+                failure is worth a warning and nothing more.
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Alex Gonzalez <alexg@balena.io>
+                signed-off-by: Alex Gonzalez <alexg@balena.io>
+              author: Alex Gonzalez
+              nested: []
+            - subject: "balena-tracing-extension: add tracing extension"
+              hash: a2b46caa83fcaa6534050ac31fe3ec9c9fef2311
+              body: ""
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Alex Gonzalez <alexg@balena.io>
+                signed-off-by: Alex Gonzalez <alexg@balena.io>
+              author: Alex Gonzalez
+              nested: []
+            - subject: "balena-ebpf-extension: add recipe for ebpf hostapp extension"
+              hash: f8b99c255fbf0703736f12937ed801eaa2042ae2
+              body: ""
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Alex Gonzalez <alexg@balena.io>
+                signed-off-by: Alex Gonzalez <alexg@balena.io>
+              author: Alex Gonzalez
+              nested: []
+            - subject: "classes: add shared hostapp extensions support"
+              hash: f587ed950b010cdf8a41bc1a0934997f2f3a9103
+              body: >
+                kernel.bbclass derives KERNEL_DEPLOYSUBDIR from
+                KERNEL_PACKAGE_NAME, so an
+
+                extension kernel deploys its images into a subdirectory. The
+                signing classes
+
+                install to the top of the deploy directory. The base kernel
+                already wrote the
+
+                same basenames there.
+
+
+                sign-gpg now installs to DESTDIR, as sign-efi already does.
+                DESTDIR defaults
+
+                to DEPLOYDIR and kernel-extension points it at its own
+                subdirectory.
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Alex Gonzalez <alexg@balena.io>
+                signed-off-by: Alex Gonzalez <alexg@balena.io>
+              author: Alex Gonzalez
+              nested: []
+          version: meta-balena-9.0.0
+          title: ""
+          date: 2026-10-16T13:29:08.576Z
+        - commits:
+            - subject: "classes/balena-bootloader: Don't include SDMA driver"
+              hash: 79bd493aa399cbdeb99c8000b1f8466ec6f4bf0a
+              body: |
+                ... because this causes uart transfers to fail on
+                the iot-gate-imx8plus devices after kexec. We thus
+                leave loading of this module to the kernel.
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Alexandru Costache <alexandru@balena.io>
+                signed-off-by: Alexandru Costache <alexandru@balena.io>
+              author: Alexandru Costache
+              nested: []
+          version: meta-balena-8.0.15
+          title: ""
+          date: 2026-10-15T09:08:13.459Z
+  version: 9.0.2
+  title: ""
+  date: 2026-10-21T21:47:54.481Z
+- commits:
+    - subject: "layers/meta-tegra-compulab: Switch to linux-yocto 6.18.48 for EdgeAI
+        Orin NX 16GB"
+      hash: 26b53d8e517d2414075acb1407ece9cd8dae0206
+      body: ""
+      footer:
+        Changelog-entry: "layers/meta-tegra-compulab: Switch to linux-yocto 6.18.48 for
+          EdgeAI Orin NX 16GB"
+        changelog-entry: "layers/meta-tegra-compulab: Switch to linux-yocto 6.18.48 for
+          EdgeAI Orin NX 16GB"
+        Signed-off-by: Alexandru Costache <alexandru@balena.io>
+        signed-off-by: Alexandru Costache <alexandru@balena.io>
+      author: Alexandru Costache
+      nested: []
+  version: 8.0.14+rev1
+  title: ""
+  date: 2026-10-13T14:30:31.368Z
+- commits:
+    - subject: "layers/meta-balena: Update to v8.0.14"
+      hash: 4f7f1b794f6e518c6f00162e6c9693b610489829
+      body: ""
+      footer:
+        Changelog-entry: "layers/meta-balena: Update to v8.0.14"
+        changelog-entry: "layers/meta-balena: Update to v8.0.14"
+        Signed-off-by: Alexandru Costache <alexandru@balena.io>
+        signed-off-by: Alexandru Costache <alexandru@balena.io>
+      author: Alexandru Costache
+      nested: []
+    - subject: "gitmodules: Set branch for meta-tegra-compulab"
+      hash: b2a817b3cc55f44675fa158cf77aad6ba2f8a968
+      body: ""
+      footer:
+        Changelog-entry: "gitmodules: Set branch for meta-tegra-compulab"
+        changelog-entry: "gitmodules: Set branch for meta-tegra-compulab"
+        Signed-off-by: Alexandru Costache <alexandru@balena.io>
+        signed-off-by: Alexandru Costache <alexandru@balena.io>
+      author: Alexandru Costache
+      nested: []
+    - subject: Update AVerMedia D315 DTB - AGX Orin 64GB (L4T 39.2.0)
+      hash: bbb47549b8682980fa695e119a3e9f642b47a8ec
+      body: |
+        Update AVerMedia D315 - AGX Orin 64Gb DTB to be compatible with L4T
+        39.2.0
+      footer:
+        Changelog-entry: Update AVerMedia D315 DTB - AGX Orin 64GB (L4T 39.2.0)
+        changelog-entry: Update AVerMedia D315 DTB - AGX Orin 64GB (L4T 39.2.0)
+      author: Marin Muhieddine
+      nested: []
+    - subject: Add AVerMedia D315 DTB - AGX Orin 32GB
+      hash: dbcf126630fc295b5d7e06799895d2426d96defa
+      body: |
+        Add AVerMedia D315 DTB for the AGX Orin 32Gb.
+      footer:
+        Changelog-entry: Add AVerMedia D315 DTB - AGX Orin 32GB
+        changelog-entry: Add AVerMedia D315 DTB - AGX Orin 32GB
+      author: Marin Muhieddine
+      nested: []
+  version: 8.0.14
+  title: ""
+  date: 2026-10-03T08:28:13.312Z
+- commits:
+    - subject: Update balena-yocto-scripts to f493532250022bcf723bddd055c3c8cb770ae649
+      hash: 33ea3073c62f29ac68ac09071af0ae0d46fb7170
+      body: Update balena-yocto-scripts
+      footer:
+        Changelog-entry: Update balena-yocto-scripts to f493532250022bcf723bddd055c3c8cb770ae649
+        changelog-entry: Update balena-yocto-scripts to f493532250022bcf723bddd055c3c8cb770ae649
+      author: balena-renovate[bot]
+      nested:
+        - commits:
+            - subject: Update ubuntu:22.04 Docker digest to b8b6ee6
+              hash: 13d81e84787dfd8d7f090de65c38faeade4af4f8
+              body: |
+                Update ubuntu
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: balena-renovate[bot]
+              nested: []
+          version: balena-yocto-scripts-1.42.16
+          title: ""
+          date: 2026-10-02T08:34:42.921Z
+        - commits:
+            - subject: Update actions/download-artifact action to v8
+              hash: 6889fb775db182554bfc6299f6c4656f61b0271f
+              body: |
+                Update actions/download-artifact from 7.0.0 to 8.0.1
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: balena-renovate[bot]
+              nested: []
+          version: balena-yocto-scripts-1.42.15
+          title: ""
+          date: 2026-09-15T00:23:21.877Z
+        - commits:
+            - subject: Fix ESR tagging step
+              hash: f2c61d1131f1e65491cc00970f669b742121295e
+              body: >
+                THere was a flaw in the ESR tagging logic that would tag the
+                most recently published ESR release as next etc. even if it was
+                an older base version - this could happen in the case of
+                backports
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Ryan Cooke <ryan@balena.io>
+                signed-off-by: Ryan Cooke <ryan@balena.io>
+              author: Ryan Cooke
+              nested: []
+          version: balena-yocto-scripts-1.42.14
+          title: ""
+          date: 2026-09-14T19:03:42.788Z
+        - commits:
+            - subject: "yocto-build-deploy: Use authenticated user to update submodules"
+              hash: 2d810521a03200ae0ef9c4e61419ac408be32592
+              body: >
+                Avoid GitHub rate-limiting of self-hosted runners by using an
+                authenticated
+
+                user when updating submodules.
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Kyle Harding <kyle@balena.io>
+                signed-off-by: Kyle Harding <kyle@balena.io>
+              author: Kyle Harding
+              nested: []
+          version: balena-yocto-scripts-1.42.13
+          title: ""
+          date: 2026-09-03T20:30:42.658Z
+        - commits:
+            - subject: Update actions/upload-artifact action to v7
+              hash: 9b783d47dc1b0409e2bed7c0b30d98f3306b68ed
+              body: |
+                Update actions/upload-artifact from 6.0.0 to 7.0.1
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: balena-renovate[bot]
+              nested: []
+          version: balena-yocto-scripts-1.42.12
+          title: ""
+          date: 2026-09-02T17:42:27.336Z
+        - commits:
+            - subject: Update GitHub Actions
+              hash: c8b1539cc32bc97e88c6827d0f90d70965987fec
+              body: |
+                Update aws-actions/configure-aws-credentials from 6.2.2 to 6.2.3
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: balena-renovate[bot]
+              nested: []
+          version: balena-yocto-scripts-1.42.11
+          title: ""
+          date: 2026-08-30T15:29:48.255Z
+        - commits:
+            - subject: Update aws/aws-cli to v2.36.33
+              hash: 8df2ae0cd1f46dc92049cf95024fc330ea4c0589
+              body: |
+                Update aws/aws-cli from 2.34.61 to 2.36.33
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: balena-renovate[bot]
+              nested: []
+          version: balena-yocto-scripts-1.42.10
+          title: ""
+          date: 2026-08-28T21:15:33.933Z
+        - commits:
+            - subject: Update flowzonify to v0.4.2
+              hash: e2691a502ca964f83922e704328844a87eb16adf
+              body: |
+                Update flowzonify from 0.0.0 to 0.4.2
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: balena-renovate[bot]
+              nested: []
+          version: balena-yocto-scripts-1.42.9
+          title: ""
+          date: 2026-08-28T13:50:44.967Z
+        - commits:
+            - subject: Update balena-io/upload-balena-release-asset action to v0.2.0
+              hash: 83044a0832a0266c65e0f8bd75c077743e228aab
+              body: |
+                Update balena-io/upload-balena-release-asset from 0.1.6 to 0.2.0
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: balena-renovate[bot]
+              nested: []
+          version: balena-yocto-scripts-1.42.8
+          title: ""
+          date: 2026-08-20T14:34:17.825Z
+  version: 8.0.11+rev1
+  title: ""
+  date: 2026-10-02T16:25:36.859Z
+- commits:
+    - subject: "layers/meta-balena: Update to v8.0.11"
+      hash: 98bdbde79ada18b20b30ee403b50d51276031923
+      body: ""
+      footer:
+        Changelog-entry: "layers/meta-balena: Update to v8.0.11"
+        changelog-entry: "layers/meta-balena: Update to v8.0.11"
+        Signed-off-by: Alexandru Costache <alexandru@balena.io>
+        signed-off-by: Alexandru Costache <alexandru@balena.io>
+      author: Alexandru Costache
+      nested: []
+    - subject: "contracts: Update to v2.0.150"
+      hash: d1824806c469f208ccd8995d6843d7f35ec8b323
+      body: ""
+      footer:
+        Changelog-entry: "contracts: Update to v2.0.150"
+        changelog-entry: "contracts: Update to v2.0.150"
+        Signed-off-by: Alexandru Costache <alexandru@balena.io>
+        signed-off-by: Alexandru Costache <alexandru@balena.io>
+      author: Alexandru Costache
+      nested: []
+  version: 8.0.11
+  title: ""
+  date: 2026-10-01T08:20:01.106Z
+- commits:
     - subject: Update flowzonify to 0.4.11
       hash: 3d3fdc246183aa5fdde8cf4d67c1d85f8bd30d6e
       body: Update flowzonify

@@ -1,6 +1,263 @@
 Change log
 -----------
 
+# v9.3.1
+## (2026-12-05)
+
+* conf/templates: Limit the number of parallel bitbake tasks [Alexandru Costache]
+* layers/meta-balena: Update to v9.3.0 [Shaun Mulligan]
+* Update balena-yocto-scripts to 763a402476ad3c66628e43c4982a30a39ce7a8aa [Shaun Mulligan]
+* Build the NVIDIA container runtime extension for Orin Nano, AGX Orin 64GB and Orin NX J4012 [Shaun Mulligan]
+* Add the meta-nvidia-container-runtime layer [Shaun Mulligan]
+* Fix CSI camera capture by enabling VIDEOBUF2_DMA_CONTIG [Shaun Mulligan]
+
+# v9.1.1+rev1
+## (2026-11-22)
+
+
+<details>
+<summary> Update balena-yocto-scripts to ff4bd1ead1e0ae80007c5fa7edc695d91e3974c2 [balena-renovate[bot]] </summary>
+
+> ## balena-yocto-scripts-1.43.2
+> ### (2026-11-20)
+> 
+> * Update aws/aws-cli to v2.41.2 [balena-renovate[bot]]
+> 
+> ## balena-yocto-scripts-1.43.1
+> ### (2026-11-20)
+> 
+> * Update ubuntu:22.04 Docker digest to f64b2ff [balena-renovate[bot]]
+> 
+> ## balena-yocto-scripts-1.43.0
+> ### (2026-11-19)
+> 
+> * yocto-build-deploy: Build hostapp and extensions in one bitbake invocation [Kyle Harding]
+> * yocto-build-deploy: Match built images to services by name [Kyle Harding]
+> 
+> ## balena-yocto-scripts-1.42.20
+> ### (2026-11-18)
+> 
+> * Update Lock file maintenance [balena-renovate[bot]]
+> 
+> ## balena-yocto-scripts-1.42.19
+> ### (2026-11-18)
+> 
+> * hostapp-deploy: Stop depending on s3-deploy [Kyle Harding]
+> 
+> ## balena-yocto-scripts-1.42.18
+> ### (2026-11-13)
+> 
+> * build/barys: Follow symlinks when looking for conf sample files [Florin Sarbu]
+> 
+> ## balena-yocto-scripts-1.42.17
+> ### (2026-10-13)
+> 
+> * hostapp-composition(overlays): extend schema to check for runtime [Alex Gonzalez]
+> 
+
+</details>
+
+# v9.1.1
+## (2026-11-21)
+
+* layers/meta-balena: Update to v9.1.1 [Alexandru Costache]
+* Add EdgeAI carrier peripherals and camera support [Valentin Raevsky]
+
+# v9.0.5+rev3
+## (2026-11-21)
+
+* Update balena-os/github-workflows to ab3dfdb723d81d9f3c25b67fee68a74eeb9ac48b [balena-renovate[bot]]
+
+# v9.0.5+rev2
+## (2026-11-20)
+
+* Update AGX Orin SPI DTB for JetPack 7 [Cy Tamanaha]
+
+# v9.0.5+rev1
+## (2026-11-08)
+
+* recipes-bsp/tegra-binaries: Update AGX Orin 64GB boot blob [Alexandru Costache]
+
+# v9.0.5
+## (2026-11-06)
+
+
+<details>
+<summary> Update layers/meta-balena to a89848c3869823b40be382158dc4ad3ac1ab20c4 [balena-renovate[bot]] </summary>
+
+> ## meta-balena-9.0.5
+> ### (2026-11-05)
+> 
+> 
+> <details>
+> <summary> Update tests/leviathan digest to 2444d08 [balena-renovate[bot]] </summary>
+> 
+>> ### leviathan-2.36.134
+>> #### (2026-11-05)
+>> 
+>> * core/contracts: Update to v2.0.151 [Alexandru Costache]
+>> 
+> 
+> </details>
+> 
+> 
+
+</details>
+
+# v9.0.4
+## (2026-10-30)
+
+
+<details>
+<summary> Update layers/meta-balena to bcf48b44f9a35603274e06a2c663ddc5716d9d72 [balena-renovate[bot]] </summary>
+
+> ## meta-balena-9.0.4
+> ### (2026-10-29)
+> 
+> * balena-os.inc: Derive the board VERSION path from COREBASE [Alex Gonzalez]
+> 
+
+</details>
+
+# v9.0.3
+## (2026-10-22)
+
+
+<details>
+<summary> Update layers/meta-balena to 7f1a0e5c983a45cea4a4aad23c56134e3a3cea2f [balena-renovate[bot]] </summary>
+
+> ## meta-balena-9.0.3
+> ### (2026-10-22)
+> 
+> * start-balena-supervisor: Trust the hostOS CA bundle [Shaun Mulligan]
+> 
+
+</details>
+
+# v9.0.2
+## (2026-10-21)
+
+
+<details>
+<summary> Update layers/meta-balena to 16e45e384145977bf3ea1c70947238f41f9e4c7f [balena-renovate[bot]] </summary>
+
+> ## meta-balena-9.0.2
+> ### (2026-10-21)
+> 
+> * extract-balena-ca: Rebuild the CA bundle when its inputs change [Kyle Harding]
+> * ca-certificates: Distrust roots chaining to compromised eMudhra CAs [Kyle Harding]
+> 
+> ## meta-balena-9.0.1
+> ### (2026-10-20)
+> 
+> * redsocks: Fix segfault on startup with 64-bit time_t [guille-vega]
+> 
+> ## meta-balena-9.0.0
+> ### (2026-10-16)
+> 
+> * rollback-health: stop ordering after balena.service [Alex Gonzalez]
+> * kexec: strip every inherited balena_kernel_abi token [Alex Gonzalez]
+> * initrdscripts: reject a malformed kernel override ABI [Alex Gonzalez]
+> * balena-extension-runtime to v2.0.1 [Alex Gonzalez]
+> * Update mobynit to v1.2.0 [Alex Gonzalez]
+> * docs: add host extensions development [Alex Gonzalez]
+> * kernel-override-hooks: move activation into the extension runtime [Alex Gonzalez]
+> * kexec: do not boot an override no extension claims [Alex Gonzalez]
+> * balena-rollback: validate a kernel override armed by an extension [Alex Gonzalez]
+> * balena-rollback: record the ABI a rollback rejected [Alex Gonzalez]
+> * os-helpers-bootenv: withdraw a committed override from every slot [Alex Gonzalez]
+> * balena: order the engine after the boot partition mounts [Alex Gonzalez]
+> * balena-rollback: write the boot environment through os-helpers [Alex Gonzalez]
+> * hostapp-update-hooks: write the bootenv through os-helpers [Alex Gonzalez]
+> * os-helpers-bootloader-config: write the bootenv in place [Alex Gonzalez]
+> * os-helpers-bootenv: serialise the block writers on a lock [Alex Gonzalez]
+> * hostapp-update-hooks: do not let one commit hook cancel the rest [Alex Gonzalez]
+> * balena-tracing-extension: add tracing extension [Alex Gonzalez]
+> * balena-ebpf-extension: add recipe for ebpf hostapp extension [Alex Gonzalez]
+> * classes: add shared hostapp extensions support [Alex Gonzalez]
+> 
+> ## meta-balena-8.0.15
+> ### (2026-10-15)
+> 
+> * classes/balena-bootloader: Don't include SDMA driver [Alexandru Costache]
+> 
+
+</details>
+
+# v8.0.14+rev1
+## (2026-10-13)
+
+* layers/meta-tegra-compulab: Switch to linux-yocto 6.18.48 for EdgeAI Orin NX 16GB [Alexandru Costache]
+
+# v8.0.14
+## (2026-10-03)
+
+* layers/meta-balena: Update to v8.0.14 [Alexandru Costache]
+* gitmodules: Set branch for meta-tegra-compulab [Alexandru Costache]
+* Update AVerMedia D315 DTB - AGX Orin 64GB (L4T 39.2.0) [Marin Muhieddine]
+* Add AVerMedia D315 DTB - AGX Orin 32GB [Marin Muhieddine]
+
+# v8.0.11+rev1
+## (2026-10-02)
+
+
+<details>
+<summary> Update balena-yocto-scripts to f493532250022bcf723bddd055c3c8cb770ae649 [balena-renovate[bot]] </summary>
+
+> ## balena-yocto-scripts-1.42.16
+> ### (2026-10-02)
+> 
+> * Update ubuntu:22.04 Docker digest to b8b6ee6 [balena-renovate[bot]]
+> 
+> ## balena-yocto-scripts-1.42.15
+> ### (2026-09-15)
+> 
+> * Update actions/download-artifact action to v8 [balena-renovate[bot]]
+> 
+> ## balena-yocto-scripts-1.42.14
+> ### (2026-09-14)
+> 
+> * Fix ESR tagging step [Ryan Cooke]
+> 
+> ## balena-yocto-scripts-1.42.13
+> ### (2026-09-03)
+> 
+> * yocto-build-deploy: Use authenticated user to update submodules [Kyle Harding]
+> 
+> ## balena-yocto-scripts-1.42.12
+> ### (2026-09-02)
+> 
+> * Update actions/upload-artifact action to v7 [balena-renovate[bot]]
+> 
+> ## balena-yocto-scripts-1.42.11
+> ### (Invalid date)
+> 
+> * Update GitHub Actions [balena-renovate[bot]]
+> 
+> ## balena-yocto-scripts-1.42.10
+> ### (2026-08-28)
+> 
+> * Update aws/aws-cli to v2.36.33 [balena-renovate[bot]]
+> 
+> ## balena-yocto-scripts-1.42.9
+> ### (2026-08-28)
+> 
+> * Update flowzonify to v0.4.2 [balena-renovate[bot]]
+> 
+> ## balena-yocto-scripts-1.42.8
+> ### (2026-08-20)
+> 
+> * Update balena-io/upload-balena-release-asset action to v0.2.0 [balena-renovate[bot]]
+> 
+
+</details>
+
+# v8.0.11
+## (2026-10-01)
+
+* layers/meta-balena: Update to v8.0.11 [Alexandru Costache]
+* contracts: Update to v2.0.150 [Alexandru Costache]
+
 # v8.0.9+rev1
 ## (2026-09-23)
 
